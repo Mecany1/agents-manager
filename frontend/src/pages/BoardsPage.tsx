@@ -249,6 +249,7 @@ export default function BoardsPage() {
         <Modal
           title={isEditingAgent ? "Edit agent" : "New agent"}
           onClose={() => setAgentModal(null)}
+          size="lg"
         >
           <div className="max-h-[70vh] overflow-y-auto pr-1">
             <AgentForm

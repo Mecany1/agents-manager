@@ -8,7 +8,7 @@ from app.models.agent import AgentStatus
 
 class AgentBase(BaseModel):
     name: str
-    description: str | None = None
+    agent_prompt: str | None = None
     title: str | None = None
     status: AgentStatus = AgentStatus.active
     config: dict = {}
@@ -22,7 +22,7 @@ class AgentCreate(AgentBase):
 
 class AgentUpdate(BaseModel):
     name: str | None = None
-    description: str | None = None
+    agent_prompt: str | None = None
     title: str | None = None
     status: AgentStatus | None = None
     config: dict | None = None

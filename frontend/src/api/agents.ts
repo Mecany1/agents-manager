@@ -5,7 +5,7 @@ export type AgentStatus = "active" | "idle" | "busy" | "offline";
 export interface Agent {
   id: string;
   name: string;
-  description: string | null;
+  agent_prompt: string | null;
   title: string | null;
   status: AgentStatus;
   config: Record<string, unknown>;

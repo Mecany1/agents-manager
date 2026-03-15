@@ -14,7 +14,7 @@ interface Props {
 export default function AgentForm({ initial = {}, agents, lockedTeamId, onSubmit, isLoading }: Props) {
   const [name, setName] = useState(initial.name ?? "");
   const [title, setTitle] = useState(initial.title ?? "");
-  const [description, setDescription] = useState(initial.description ?? "");
+  const [agentPrompt, setAgentPrompt] = useState(initial.agent_prompt ?? "");
   const [teamId, setTeamId] = useState(initial.team_id ?? lockedTeamId ?? "");
   const [parentAgentId, setParentAgentId] = useState(initial.parent_agent_id ?? "");
 
@@ -25,7 +25,7 @@ export default function AgentForm({ initial = {}, agents, lockedTeamId, onSubmit
     onSubmit({
       name,
       title: title || null,
-      description: description || null,
+      agent_prompt: agentPrompt || null,
       team_id: teamId || null,
       parent_agent_id: parentAgentId || null,
     });
@@ -55,12 +55,13 @@ export default function AgentForm({ initial = {}, agents, lockedTeamId, onSubmit
         />
       </div>
       <div>
-        <label className="block text-sm text-gray-400 mb-1">Description</label>
+        <label className="block text-sm text-gray-400 mb-1">Agent Prompt</label>
         <textarea
-          rows={4}
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          className={`${inputClass} resize-none`}
+          rows={6}
+          placeholder="Describe this agent's role, responsibilities and behaviour..."
+          value={agentPrompt}
+          onChange={(e) => setAgentPrompt(e.target.value)}
+          className={`${inputClass} resize-y`}
         />
       </div>
       {lockedTeamId ? (
