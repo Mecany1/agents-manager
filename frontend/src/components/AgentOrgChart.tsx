@@ -17,10 +17,10 @@ const GAP_X = 28;
 const GAP_Y = 64;
 
 const statusColors: Record<AgentStatus, string> = {
-  active: "bg-green-500",
-  idle: "bg-yellow-500",
-  busy: "bg-blue-500",
-  offline: "bg-gray-500",
+  idle:    "bg-green-500",
+  running: "bg-blue-500",
+  waiting: "bg-yellow-500",
+  error:   "bg-red-500",
 };
 
 // ── Custom node ───────────────────────────────────────────────────────────────

@@ -10,10 +10,10 @@ from app.core.database import Base
 
 
 class AgentStatus(str, enum.Enum):
-    active = "active"
     idle = "idle"
-    busy = "busy"
-    offline = "offline"
+    running = "running"
+    waiting = "waiting"
+    error = "error"
 
 
 class Agent(Base):
@@ -27,7 +27,7 @@ class Agent(Base):
     title: Mapped[str | None] = mapped_column(String(128), nullable=True)
 
     status: Mapped[AgentStatus] = mapped_column(
-        Enum(AgentStatus), nullable=False, default=AgentStatus.active
+        Enum(AgentStatus), nullable=False, default=AgentStatus.idle
     )
 
     # Flexible config: model name, temperature, tools list, etc.

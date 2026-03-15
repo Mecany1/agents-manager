@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.redis import connect_redis, disconnect_redis
-from app.routers import agents, teams
+from app.routers import agents, runs, teams
 
 
 @asynccontextmanager
@@ -31,6 +31,7 @@ app.add_middleware(
 
 app.include_router(teams.router, prefix="/api/v1")
 app.include_router(agents.router, prefix="/api/v1")
+app.include_router(runs.router, prefix="/api/v1")
 
 
 @app.get("/health")

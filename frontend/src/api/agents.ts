@@ -1,6 +1,6 @@
 import { api } from "./client";
 
-export type AgentStatus = "active" | "idle" | "busy" | "offline";
+export type AgentStatus = "idle" | "running" | "waiting" | "error";
 
 export interface Agent {
   id: string;

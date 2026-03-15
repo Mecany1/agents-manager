@@ -10,7 +10,7 @@ class AgentBase(BaseModel):
     name: str
     agent_prompt: str | None = None
     title: str | None = None
-    status: AgentStatus = AgentStatus.active
+    status: AgentStatus = AgentStatus.idle
     config: dict = {}
     team_id: uuid.UUID | None = None
     parent_agent_id: uuid.UUID | None = None

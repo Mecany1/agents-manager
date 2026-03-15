@@ -45,6 +45,7 @@ services:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-agents}:${POSTGRES_PASSWORD:-agents_secret}@postgres:5432/${POSTGRES_DB:-agents_db}
       DATABASE_URL_SYNC: postgresql+psycopg2://${POSTGRES_USER:-agents}:${POSTGRES_PASSWORD:-agents_secret}@postgres:5432/${POSTGRES_DB:-agents_db}
       REDIS_URL: redis://redis:6379/0
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     ports:
       - "8000:8000"
     volumes:

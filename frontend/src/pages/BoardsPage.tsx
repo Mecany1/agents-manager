@@ -1,21 +1,22 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { clsx } from "clsx";
-import { Bot, LayoutGrid, Network, Pencil, Plus, Trash2 } from "lucide-react";
+import { Bot, LayoutGrid, Network, Pencil, Play, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { agentsApi, type Agent, type AgentStatus } from "../api/agents";
 import { teamsApi, type Team } from "../api/teams";
 import AgentForm from "../components/AgentForm";
 import AgentOrgChart from "../components/AgentOrgChart";
 import Modal from "../components/Modal";
+import RunModal from "../components/RunModal";
 import TeamForm from "../components/TeamForm";
 
 // ── Agent card (compact, lives inside a board) ───────────────────────────────
 
 const statusColors: Record<AgentStatus, string> = {
-  active: "bg-green-500",
-  idle: "bg-yellow-500",
-  busy: "bg-blue-500",
-  offline: "bg-gray-500",
+  idle:    "bg-green-500",
+  running: "bg-blue-500",
+  waiting: "bg-yellow-500",
+  error:   "bg-red-500",
 };
 
 function AgentChip({
@@ -58,6 +59,7 @@ function Board({
   onAddAgent,
   onEditAgent,
   onDeleteAgent,
+  onRun,
 }: {
   team: Team;
   agents: Agent[];
@@ -66,6 +68,7 @@ function Board({
   onAddAgent: (teamId: string) => void;
   onEditAgent: (a: Agent) => void;
   onDeleteAgent: (id: string) => void;
+  onRun: (team: Team) => void;
 }) {
   const [view, setView] = useState<"grid" | "chart">("chart");
   const isEmpty = agents.length === 0;
@@ -99,6 +102,14 @@ function Board({
               </button>
             </div>
           )}
+          <button
+            onClick={() => onRun(team)}
+            disabled={agents.length === 0}
+            className="flex items-center gap-1 text-xs text-green-400 hover:text-green-300 disabled:text-gray-600 disabled:border-gray-700 border border-green-500/30 hover:border-green-400/50 rounded-md px-2 py-1 transition-colors"
+            title={agents.length === 0 ? "Add agents first" : "Run this board"}
+          >
+            <Play size={11} /> Run
+          </button>
           <button
             onClick={() => onAddAgent(team.id)}
             className="flex items-center gap-1 text-xs text-indigo-400 hover:text-indigo-300 border border-indigo-500/30 hover:border-indigo-400/50 rounded-md px-2 py-1 transition-colors"
@@ -147,6 +158,7 @@ export default function BoardsPage() {
   const qc = useQueryClient();
   const [teamModal, setTeamModal] = useState<TeamModal>(null);
   const [agentModal, setAgentModal] = useState<AgentModal>(null);
+  const [runTeam, setRunTeam] = useState<Team | null>(null);
 
   const { data: teams = [], isLoading: teamsLoading } = useQuery({
     queryKey: ["teams"],
@@ -174,7 +186,7 @@ export default function BoardsPage() {
 
   // ── Agent mutations ──
   const createAgent = useMutation({
-    mutationFn: (data: Partial<Agent>) => agentsApi.create({ ...data, status: "active" }),
+    mutationFn: (data: Partial<Agent>) => agentsApi.create({ ...data, status: "idle" }),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["agents"] }); setAgentModal(null); },
   });
   const updateAgent = useMutation({
@@ -219,6 +231,7 @@ export default function BoardsPage() {
               onAddAgent={(teamId) => setAgentModal({ teamId })}
               onEditAgent={setAgentModal}
               onDeleteAgent={(id) => { if (confirm("Delete this agent?")) deleteAgent.mutate(id); }}
+              onRun={setRunTeam}
             />
           ))}
         </div>
@@ -242,6 +255,15 @@ export default function BoardsPage() {
             }}
           />
         </Modal>
+      )}
+
+      {/* Run modal */}
+      {runTeam !== null && (
+        <RunModal
+          teamId={runTeam.id}
+          teamName={runTeam.name}
+          onClose={() => setRunTeam(null)}
+        />
       )}
 
       {/* Agent modal */}
