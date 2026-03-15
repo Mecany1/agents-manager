@@ -57,7 +57,7 @@ export default function AgentForm({ initial = {}, agents, lockedTeamId, onSubmit
       <div>
         <label className="block text-sm text-gray-400 mb-1">Description</label>
         <textarea
-          rows={2}
+          rows={4}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           className={`${inputClass} resize-none`}
