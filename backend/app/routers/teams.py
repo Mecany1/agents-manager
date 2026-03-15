@@ -3,11 +3,10 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
 from app.models.team import Team
-from app.schemas.team import TeamCreate, TeamOut, TeamUpdate, TeamWithChildren
+from app.schemas.team import TeamCreate, TeamOut, TeamUpdate
 
 router = APIRouter(prefix="/teams", tags=["teams"])
 
@@ -18,14 +17,9 @@ async def list_teams(db: AsyncSession = Depends(get_db)):
     return result.scalars().all()
 
 
-@router.get("/{team_id}", response_model=TeamWithChildren)
+@router.get("/{team_id}", response_model=TeamOut)
 async def get_team(team_id: uuid.UUID, db: AsyncSession = Depends(get_db)):
-    result = await db.execute(
-        select(Team)
-        .options(selectinload(Team.sub_teams))
-        .where(Team.id == team_id)
-    )
-    team = result.scalar_one_or_none()
+    team = await db.get(Team, team_id)
     if not team:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Team not found")
     return team
@@ -33,10 +27,6 @@ async def get_team(team_id: uuid.UUID, db: AsyncSession = Depends(get_db)):
 
 @router.post("/", response_model=TeamOut, status_code=status.HTTP_201_CREATED)
 async def create_team(payload: TeamCreate, db: AsyncSession = Depends(get_db)):
-    if payload.parent_team_id:
-        parent = await db.get(Team, payload.parent_team_id)
-        if not parent:
-            raise HTTPException(status_code=404, detail="Parent team not found")
     team = Team(**payload.model_dump())
     db.add(team)
     await db.flush()

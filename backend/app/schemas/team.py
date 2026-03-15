@@ -7,7 +7,6 @@ from pydantic import BaseModel
 class TeamBase(BaseModel):
     name: str
     description: str | None = None
-    parent_team_id: uuid.UUID | None = None
 
 
 class TeamCreate(TeamBase):
@@ -17,7 +16,6 @@ class TeamCreate(TeamBase):
 class TeamUpdate(BaseModel):
     name: str | None = None
     description: str | None = None
-    parent_team_id: uuid.UUID | None = None
 
 
 class TeamOut(TeamBase):
@@ -26,7 +24,3 @@ class TeamOut(TeamBase):
     updated_at: datetime
 
     model_config = {"from_attributes": True}
-
-
-class TeamWithChildren(TeamOut):
-    sub_teams: list["TeamOut"] = []

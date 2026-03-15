@@ -6,15 +6,16 @@ import { teamsApi } from "../api/teams";
 interface Props {
   initial?: Partial<Agent>;
   agents: Agent[];
+  lockedTeamId?: string;
   onSubmit: (data: Partial<Agent>) => void;
   isLoading: boolean;
 }
 
-export default function AgentForm({ initial = {}, agents, onSubmit, isLoading }: Props) {
+export default function AgentForm({ initial = {}, agents, lockedTeamId, onSubmit, isLoading }: Props) {
   const [name, setName] = useState(initial.name ?? "");
   const [title, setTitle] = useState(initial.title ?? "");
   const [description, setDescription] = useState(initial.description ?? "");
-  const [teamId, setTeamId] = useState(initial.team_id ?? "");
+  const [teamId, setTeamId] = useState(initial.team_id ?? lockedTeamId ?? "");
   const [parentAgentId, setParentAgentId] = useState(initial.parent_agent_id ?? "");
 
   const { data: teams = [] } = useQuery({ queryKey: ["teams"], queryFn: teamsApi.list });
@@ -62,21 +63,26 @@ export default function AgentForm({ initial = {}, agents, onSubmit, isLoading }:
           className={`${inputClass} resize-none`}
         />
       </div>
+      {lockedTeamId ? (
+        <div>
+          <label className="block text-sm text-gray-400 mb-1">Board</label>
+          <p className="text-sm text-white px-3 py-2 bg-gray-800 border border-gray-700 rounded-md">
+            {teams.find((t) => t.id === lockedTeamId)?.name ?? "—"}
+          </p>
+        </div>
+      ) : (
+        <div>
+          <label className="block text-sm text-gray-400 mb-1">Board</label>
+          <select value={teamId} onChange={(e) => setTeamId(e.target.value)} className={inputClass}>
+            <option value="">None</option>
+            {teams.map((t) => (
+              <option key={t.id} value={t.id}>{t.name}</option>
+            ))}
+          </select>
+        </div>
+      )}
       <div>
-        <label className="block text-sm text-gray-400 mb-1">Team</label>
-        <select
-          value={teamId}
-          onChange={(e) => setTeamId(e.target.value)}
-          className={inputClass}
-        >
-          <option value="">None</option>
-          {teams.map((t) => (
-            <option key={t.id} value={t.id}>{t.name}</option>
-          ))}
-        </select>
-      </div>
-      <div>
-        <label className="block text-sm text-gray-400 mb-1">Reports to (parent agent)</label>
+        <label className="block text-sm text-gray-400 mb-1">Reports to</label>
         <select
           value={parentAgentId}
           onChange={(e) => setParentAgentId(e.target.value)}
